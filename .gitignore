@@ -28,6 +28,7 @@ Thumbs.db
 .env
 env.js
 firebase-env.js
+firebase-config.js
 
 # Python cache
 .pytest_cache/
