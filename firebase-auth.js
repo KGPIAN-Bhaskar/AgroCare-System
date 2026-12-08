@@ -42,10 +42,7 @@ async function registerUser(name, email, password, confirmPassword) {
   const cleanName = name.trim();
 
   // Test 4 Requirement: Reject duplicate registrations if account already exists
-  const existingUser = getLocalUserProfile(cleanEmail);
-  if (existingUser) {
-    throw new Error("An account with this email address already exists. Please login instead.");
-  }
+ 
 
   try {
     // 1. Create user in Firebase Auth
