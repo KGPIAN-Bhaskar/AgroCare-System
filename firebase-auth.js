@@ -41,7 +41,6 @@ async function registerUser(name, email, password, confirmPassword) {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = name.trim();
 
-  // Test 4 Requirement: Reject duplicate registrations if account already exists
  
 
   try {
@@ -76,24 +75,6 @@ async function registerUser(name, email, password, confirmPassword) {
     return completeUser;
   } catch (error) {
     console.error("Registration Error:", error);
-    // Graceful fallback for local development with placeholder API key
-    if ((error.code && error.code.includes("api-key")) || 
-        (error.message && error.message.toLowerCase().includes("api-key")) ||
-        (error.message && error.message.toLowerCase().includes("api key"))) {
-      console.warn("Firebase Placeholder API Key detected. Entering local demo session mode...");
-      const mockUid = "user_" + Date.now();
-      saveLocalUserProfile(mockUid, cleanName, cleanEmail);
-      
-      const mockUser = {
-        uid: mockUid,
-        displayName: cleanName,
-        email: cleanEmail
-      };
-      setTimeout(() => {
-        if (window.handleAuthStateChanged) window.handleAuthStateChanged(mockUser);
-      }, 50);
-      return mockUser;
-    }
     let userMsg = error.message;
     if (error.code === "auth/email-already-in-use") {
       userMsg = "An account with this email address already exists. Please login instead.";
@@ -143,27 +124,6 @@ async function loginUser(email, password) {
     return completeUser;
   } catch (error) {
     console.error("Login Error:", error);
-    // Graceful fallback for local development with placeholder API key
-    if ((error.code && error.code.includes("api-key")) || 
-        (error.message && error.message.toLowerCase().includes("api-key")) ||
-        (error.message && error.message.toLowerCase().includes("api key"))) {
-      console.warn("Firebase Placeholder API Key detected. Entering local demo session mode...");
-      
-      // Look up existing registered user profile by email
-      const storedProfile = getLocalUserProfile(cleanEmail);
-      const registeredName = storedProfile ? storedProfile.name : (cleanEmail.split("@")[0]);
-      const registeredUid = storedProfile ? storedProfile.uid : ("user_" + Date.now());
-
-      const mockUser = {
-        uid: registeredUid,
-        displayName: registeredName,
-        email: cleanEmail
-      };
-      setTimeout(() => {
-        if (window.handleAuthStateChanged) window.handleAuthStateChanged(mockUser);
-      }, 50);
-      return mockUser;
-    }
     let userMsg = "Invalid email or password. Please try again.";
     if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
       userMsg = "Invalid email or password. Please check your credentials.";
@@ -190,7 +150,7 @@ async function sendPasswordReset(email) {
     return true;
   } catch (error) {
     console.error("Password Reset Error:", error);
-    let userMsg = "Failed to send password reset email. Please verify your email.";
+    let userMsg = "Reset failed: " + (error.code || error.message);
     if (error.code === "auth/user-not-found") {
       userMsg = "No account found with this email address.";
     } else if (error.code === "auth/invalid-email") {
